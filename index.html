@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+    <meta charset="UTF-8"/>
+    <link rel="icon" type="image/x-icon" href="./assets/favicon.a0f5bb8c.ico"/>
+    <!--    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>-->
+    <title>WebGAL</title>
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no" />
+  <script type="module" crossorigin src="./assets/index.990421b6.js?v=20260414b"></script>
+  <link rel="stylesheet" href="./assets/index.8474e929.css?v=20260414b">
+</head>
+<body>
+<!--快速显示落地页，让用户感知不到加载的过程-->
+<div id="ebg"></div>
+<div id="Title_enter_page" onclick="enter()" style="
+            width: 2560px;
+            height: 1440px;
+            overflow: hidden;
+            position: absolute;
+            top: 0;
+            z-index: 14;
+            opacity: 1;
+            transition: opacity 1.5s;
+">
+    <!--    落地页背景-->
+    <div id="Title_bg_container" style="
+    height: 100%;
+    width: 100%;
+    position: absolute;
+    background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+    top: 0;
+    opacity: 1;
+    transition: opacity 1s;
+"></div>
+    <!--    点击后的白色渐变-->
+    <div id="Title_white_container" style="
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    top: 0;
+    opacity: 0;
+    background: linear-gradient(165deg,rgba(255,255,255,0.25) 0%,rgba(255,255,255,1) 50%,rgba(255,255,255,0.25) 100%);
+    transition: opacity 1s;
+"></div>
+    <!--    落地页文字-->
+    <div id="Title_enter_text" style="width: 100%;
+    position: absolute;
+    top: 0;
+    height: 100%;
+    opacity: 1;
+    font-size: 175%;
+    transition: opacity 1s;
+    z-index: 15;
+    font-family: '思源宋体',Georgia,serif">
+        <div class="toCenter" style="
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+">
+            <div class="StartButton" style="
+            letter-spacing: 0.25em ;
+            padding: 2em 2em 2em 2em;
+            text-shadow: 0 0 30px rgba(0,0,0,0.5);
+            transition: text-shadow 1s;
+            font-size: 175%;
+">
+                PRESS THE SCREEN TO START
+            </div>
+        </div>
+        <div
+            style="position: absolute;
+        bottom: 1em;
+        display: flex;
+        justify-content: center;
+        width: 100%;
+        flex-flow: column;
+        align-items: center ">
+            <div style="padding: 0 0 0.25em 0">
+                Powered by <a href="https://github.com/MakinoharaShoko/WebGAL" onclick="jump('https://github.com/MakinoharaShoko/WebGAL')">WebGAL</a> Framework
+            </div>
+            <div>
+                Made with ❤ by <a href="https://github.com/MakinoharaShoko" onclick="jump('https://github.com/MakinoharaShoko')">Mahiru</a>
+            </div>
+        </div>
+    </div>
+</div>
+<div id="root"></div>
+
+<script>
+  const u = navigator.userAgent;
+  const isIOS = !!u.match(/\(i[^;]+;( U;)? CPU.+Mac OS X/);
+  if ('serviceWorker' in navigator && !isIOS) {
+    navigator.serviceWorker.getRegistrations().then(function(regs){
+      regs.forEach(function(reg){ reg.unregister(); });
+      return navigator.serviceWorker.register('./webgal-serviceworker.js?v=20260414b', { scope: './' });
+    }).then(function (reg) {
+      console.log('Registration succeeded. Scope is ' + reg.scope);
+    }).catch(function (error) {
+      console.log('Registration failed with ' + error);
+    });
+  }
+</script>
+<script>
+    let enterPromise=new Promise(res=>window.enterPromise=res)
+    let renderPromise=new Promise(res=>window.renderPromise=res)
+    Promise.all([enterPromise,renderPromise])
+    .then(()=>{
+        const event = new MouseEvent('click', {
+            'view': window,
+            'bubbles': true,
+            'cancelable': true,
+        });
+        const target = document.getElementById('enter_game_target');
+        if (target !== null) {
+            target.dispatchEvent(event);
+        }
+    })
+    setTimeout(resizeTitle, 100);
+    resizeTitle();
+    let tryToEnter=true;
+    window.onresize = resizeTitle;
+    document.onkeydown = function (event) {
+        const e = event;
+        if (e && e.keyCode === 122) {
+            setTimeout(() => {
+                resizeTitle();
+            }, 100);
+        }
+    };
+     function jump(url){
+         tryToEnter=false;
+         window.location=url;
+         setTimeout(() => {
+                tryToEnter=true
+            }, 10);
+     }
+    function enter() {
+        if(!tryToEnter) return;
+        document.getElementById('Title_bg_container').style.opacity = '0';
+        document.getElementById('Title_enter_text').style.opacity = '0';
+        setTimeout(() => document.getElementById('Title_white_container').style.opacity = '1', 50);
+        const title = document.getElementById('Title_enter_page');
+        setTimeout(() => title.style.opacity = '0', 500);
+        title.style.pointerEvents = 'none';
+        title.style.background = 'linear-gradient( #a1c4fd 0%, #c2e9fb 100%)';
+        setTimeout(() => title.style.display = 'none', 2000)
+        window.enterPromise()
+        delete window.enterPromise
+    }
+    function resizeTitle() {
+        const targetHeight = 1440;
+        const targetWidth = 2560;
+        const h = window.innerHeight;
+        const w = window.innerWidth;
+        const zoomH = h / targetHeight;
+        const zoomW = w / targetWidth;
+        const zoomH2 = w / targetHeight;
+        const zoomW2 = h / targetWidth;
+        let mh = (targetHeight - h) / 2;
+        let mw = (targetWidth - w) / 2;
+        let mh2os = targetWidth / 2 - w / 2;
+        let mw2os = targetHeight / 2 - h / 2;
+        const root = document.getElementById('Title_enter_page');
+        if (root) {
+            if (w > h) {
+                mw = -mw;
+                mh = -mh;
+                if (w * (9 / 16) >= h) {
+                    root.style.transform = `translate(${mw}px, ${mh}px) scale(${zoomH},${zoomH})`;
+                }
+                if (w * (9 / 16) < h) {
+                    root.style.transform = `translate(${mw}px, ${mh}px) scale(${zoomW},${zoomW})`;
+                }
+            } else {
+                mw2os = -mw2os;
+                if (h * (9 / 16) >= w) {
+                    root.style.transform = `rotate(90deg) translate(${mw2os}px, ${mh2os}px) scale(${zoomH2},${zoomH2})`;
+                }
+                if (h * (9 / 16) < w) {
+                    root.style.transform = `rotate(90deg) translate(${mw2os}px, ${mh2os}px) scale(${zoomW2},${zoomW2})`;
+                }
+            }
+        }
+    }
+</script>
+</body>
+</html>

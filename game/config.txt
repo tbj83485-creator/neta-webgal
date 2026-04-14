@@ -1,0 +1,4 @@
+Game_name:奈塔#996 与星期七的花;
+Game_key:202604140755neta996;
+Title_bgm:theme.mp3;
+Title_img:park.png;

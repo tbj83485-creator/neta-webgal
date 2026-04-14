@@ -1,0 +1,3 @@
+bgm:theme.mp3;
+intro:奈塔#996 与星期七的花;
+changeScene:chapter01/prologue_01.txt;
